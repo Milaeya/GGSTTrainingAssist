@@ -1,13 +1,12 @@
 # GGST Training Assist
 
-这是一个不依赖 Happy Game Life Controller 的《GUILTY GEAR -STRIVE-》训练场强化模组。
+这是一个《GUILTY GEAR -STRIVE-》训练场强化模组。
 它通过 Unverum 安装的 UE4SS 加载，支持 F 式跳与延迟拆判定，并在角色头顶显示结果。
 
 功能范围：
 
-- F 式跳起跳帧判定
+- faji跳起跳帧判定
 - 打击后 / 崩防后的延迟拆按键帧判定
-- 同一动作窗口内两项训练的仲裁
 - 角色头顶显示 `GOOD`、`MISS`、`FAIL`、提前/延后帧数和实测帧
 - 结果与诊断日志
 - JSON 配置，约 1 秒热更新
@@ -16,7 +15,7 @@
 
 1. 运行构建脚本生成 `build\GGSTTrainingAssist\`。
 2. 将该文件夹放进 `Unverum\Mods\Guilty Gear -Strive-\`。
-3. 在 Unverum 中勾选 `GGSTTrainingAssist`，点击 `Build`。
+3. 在 Unverum 中勾选 `GGSTTrainingAssist`，点击 `lauch`。
 4. 启动游戏并进入训练场。
 
 也可以直接安装：
@@ -48,7 +47,7 @@ Unverum\Unverum\Dependencies\ue4ss\ue4ss.dll
 | 字段 | 默认值 | 说明 |
 | --- | ---: | --- |
 | `enabled` | `true` | 训练强化总开关 |
-| `mode` | `3` | `1` 只练 F 式跳，`2` 只练延迟拆，`3` 双训练 |
+| `mode` | `3` | `1` 只练 faji跳，`2` 只练延迟拆，`3` 双训练 |
 | `localSide` | `0` | `0` 是 1P，`1` 是 2P，`-1` 按角色/配色自动识别 |
 | `charaId` | `0` | `localSide=-1` 时用于识别自己 |
 | `colorId` | `0` | 同上，配色 ID |
