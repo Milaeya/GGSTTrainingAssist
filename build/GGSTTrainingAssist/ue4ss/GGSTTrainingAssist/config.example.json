@@ -1,0 +1,21 @@
+{
+  "_help": "GGST 训练场强化独立模组。修改后约 1 秒热更新，无需重启游戏。",
+  "_mode": "0=关闭 1=只练F式跳 2=只练延迟拆 3=两项都练",
+  "_localSide": "-1=按 charaId/colorId 自动识别 0=1P 1=2P",
+  "enabled": true,
+  "mode": 3,
+  "localSide": 0,
+  "charaId": 0,
+  "colorId": 0,
+  "fajiGoodFirst": 3,
+  "fajiGoodLast": 5,
+  "delayTechTargetStrike": 12,
+  "delayTechTargetCrush": 7,
+  "delayTechTolerance": 1,
+  "requireTrainingMode": true,
+  "overlayEnabled": true,
+  "overlayHeight": 200,
+  "overlayScale": 160,
+  "diagnosticsIntervalSeconds": 10,
+  "logResults": true
+}

@@ -1,0 +1,8 @@
+{
+  "version": "1.0.0",
+  "submitter": "Happy Game Life",
+  "description": "Guilty Gear -Strive- training assistant for Faji jumps and delayed throw tech timing. Runs through UE4SS and uses a JSON config file without the Controller frontend.",
+  "filedescription": "Standalone Unverum/UE4SS mod",
+  "cat": "Training",
+  "lastupdate": "2026-12-08T00:00:00+08:00"
+}
