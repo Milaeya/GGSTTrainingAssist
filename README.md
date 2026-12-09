@@ -1,13 +1,12 @@
 # GGST Training Assist
 
-这是一个不依赖 Happy Game Life Controller 的《GUILTY GEAR -STRIVE-》训练场强化模组。
-它通过 Unverum 安装的 UE4SS 加载，支持 F 式跳与延迟拆判定，并在角色头顶显示结果。
+这是一个《GUILTY GEAR -STRIVE-》训练场强化模组。
+它通过 Unverum 安装的 UE4SS 加载，支持faji跳与延迟拆判定，并在角色头顶显示结果。
 
 功能范围：
 
-- F 式跳起跳帧判定
+- faj跳起跳帧判定
 - 打击后 / 崩防后的延迟拆按键帧判定
-- 同一动作窗口内两项训练的仲裁
 - 角色头顶显示 `GOOD`、`MISS`、`FAIL`、提前/延后帧数和实测帧
 - 结果与诊断日志
 - JSON 配置，约 1 秒热更新
@@ -48,16 +47,16 @@ Unverum\Unverum\Dependencies\ue4ss\ue4ss.dll
 | 字段 | 默认值 | 说明 |
 | --- | ---: | --- |
 | `enabled` | `true` | 训练强化总开关 |
-| `mode` | `3` | `1` 只练 F 式跳，`2` 只练延迟拆，`3` 双训练 |
+| `mode` | `3` | `1` 只练faji跳，`2` 只练延迟拆，`3` 双训练 |
 | `localSide` | `0` | `0` 是 1P，`1` 是 2P，`-1` 按角色/配色自动识别 |
 | `charaId` | `0` | `localSide=-1` 时用于识别自己 |
 | `colorId` | `0` | 同上，配色 ID |
-| `fajiGoodFirst` | `3` | F 式跳有效窗口起始帧 |
-| `fajiGoodLast` | `5` | F 式跳有效窗口结束帧 |
+| `fajiGoodFirst` | `3` | faji跳有效窗口起始帧 |
+| `fajiGoodLast` | `5` | faji跳有效窗口结束帧 |
 | `delayTechTargetStrike` | `12` | 打击后拆投目标帧 |
 | `delayTechTargetCrush` | `7` | 崩防后拆投目标帧 |
 | `delayTechTolerance` | `1` | 延迟拆容差，单位为帧 |
-| `requireTrainingMode` | `true` | 仅在离线训练场判定时生效（PlayerInfo 模式闸门 + 训练场对象） |
+| `requireTrainingMode` | `true` | 仅在离线训练场判定时生效|
 | `overlayEnabled` | `true` | 是否显示头顶文字 |
 | `overlayHeight` | `200` | 头顶文字高度 |
 | `overlayScale` | `160` | 字号百分比，`160` 表示 1.6 倍 |
@@ -81,16 +80,12 @@ Unverum\Unverum\Dependencies\ue4ss\ue4ss.dll
 
 ## 判定方式
 
-F 式跳要求对手已经出招，本地角色从硬直恢复到可行动后，在配置窗口内实际离地。
-只看是否起跳，不把防御中的无效方向输入当成成功。
+faji跳要求对手已经出招，本地角色从硬直恢复到可行动后，在配置窗口内实际离地。
+只看是否起跳
 
 延迟拆分为打击后与崩防后两个目标帧。窗口由目标帧和 `delayTechTolerance` 共同决定。
 对手没有动作时不会算出一次训练结果。
 
-模式闸门（`requireTrainingMode=true` 时）：读取 `BattlePlayerInfo[0/1]` 的原始字节。
-`0x38=0x2600` 表示已开战；`0x60=0x00010001` 表示本地离线里的「人」（训练里 CPU 为 0），
-网战/排位两侧都是 0。只要判定为 `Online` 或 `Idle`，训练判定和头顶文字一律关闭；
-读数缺失（`Unknown`）时退回旧的训练场对象判据。
 
 头顶文字：
 
