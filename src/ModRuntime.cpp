@@ -182,10 +182,27 @@ namespace GgstTraining
             return static_cast<SDK::AREDGameState_Battle*>(base);
         }
 
-        bool IsTrainingBattle(SDK::AREDGameState_Battle* gameState)
+        // 训练场判据 = PlayerInfo 运行模式闸门 + 训练场专属对象。
+        // 网战/排位的 BattlePlayerInfo[0/1]->0x60 两侧都是 0；本地离线至少一侧
+        // 是 0x00010001（训练里「人」是这个值，CPU 是 0）。训练对象会跨模式
+        // 残留，所以网战必须在这里被挡掉。
+        bool IsTrainingBattle(SDK::AREDGameState_Battle* gameState,
+                              SDK::UREDGameCommon* gameCommon,
+                              GGST::ERunMode* outRunMode = nullptr)
         {
             if (!gameState)
                 return false;
+
+            GGST::FPlayerInfoSnapshot infos[2] = {};
+            if (gameCommon)
+            {
+                infos[0] = GGST::ReadPlayerInfo(gameCommon->BattlePlayerInfo[0]);
+                infos[1] = GGST::ReadPlayerInfo(gameCommon->BattlePlayerInfo[1]);
+            }
+            const GGST::ERunMode runMode = GGST::ClassifyRunMode(infos);
+            if (outRunMode) *outRunMode = runMode;
+            if (!GGST::TrainingGateAllows(infos)) return false;
+
             return gameState->TrainingCharacterSettings != nullptr
                 || gameState->TrainingAutoCounterManager != nullptr
                 || gameState->TrainingComboRecipeManager != nullptr
@@ -217,6 +234,7 @@ namespace GgstTraining
             if (!world)
                 return;
 
+            SDK::UREDGameCommon* gameCommon = GetGameCommon(world);
             SDK::AREDGameState_Battle* gameState = GetBattleGameState(world);
             if (!gameState)
                 return;
@@ -229,13 +247,32 @@ namespace GgstTraining
             if (!GgstAsw::ResolveEngine(gameState, engineRef))
                 return;
 
+            GGST::ERunMode runMode = GGST::ERunMode::Unknown;
             TrainingIntegration::FrameInput input;
-            input.inTraining = IsTrainingBattle(gameState);
+            input.inTraining = IsTrainingBattle(gameState, gameCommon, &runMode);
             input.engine = engine;
             input.playersValid =
                 GgstAsw::ReadBoth(engineRef, input.players[0], input.players[1]);
             input.selfSide = ResolveSelfSide(world, GetTickCount64());
             GgstAsw::Read(engine, GgstAsw::Off::ENG_GameFrame, input.gameFrame);
+
+            static GGST::ERunMode lastRunMode = GGST::ERunMode::Unknown;
+            if (runMode != lastRunMode)
+            {
+                lastRunMode = runMode;
+                const GGST::FPlayerInfoSnapshot p0 = GGST::ReadPlayerInfo(
+                    gameCommon ? gameCommon->BattlePlayerInfo[0] : nullptr);
+                const GGST::FPlayerInfoSnapshot p1 = GGST::ReadPlayerInfo(
+                    gameCommon ? gameCommon->BattlePlayerInfo[1] : nullptr);
+                char message[256];
+                std::snprintf(message, sizeof(message),
+                    "PlayerInfo mode=%s: 0x38=0x%X/0x%X 0x60=0x%X/0x%X -> training=%d",
+                    GGST::RunModeName(runMode),
+                    p0.sceneStatus, p1.sceneStatus,
+                    p0.localSlot, p1.localSlot,
+                    input.inTraining ? 1 : 0);
+                QueueMessage(message);
+            }
 
             TrainingIntegration::OnFrame(input);
         }

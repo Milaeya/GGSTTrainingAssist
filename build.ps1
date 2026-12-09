@@ -126,6 +126,15 @@ if (-not $SkipTests) {
     if ($LASTEXITCODE -ne 0) { throw 'Config parser test compilation failed' }
     & (Join-Path $testsOutput 'test_mod_config.exe')
     if ($LASTEXITCODE -ne 0) { throw 'Config parser tests failed' }
+
+    & $cl /nologo /std:c++20 /EHsc /utf-8 /W4 /O2 `
+        "/I$repoRoot" `
+        (Join-Path $modRoot 'tests\test_playerinfo_mode.cpp') `
+        "/Fo:$testsOutput\" `
+        "/Fe:$testsOutput\test_playerinfo_mode.exe"
+    if ($LASTEXITCODE -ne 0) { throw 'PlayerInfo mode test compilation failed' }
+    & (Join-Path $testsOutput 'test_playerinfo_mode.exe')
+    if ($LASTEXITCODE -ne 0) { throw 'PlayerInfo mode tests failed' }
 }
 
 Write-Host '[3/4] Building GGSTTrainingAssist.dll ...' -ForegroundColor Cyan
